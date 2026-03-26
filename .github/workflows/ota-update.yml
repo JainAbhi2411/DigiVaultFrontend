@@ -1,0 +1,32 @@
+name: OTA Update on Push
+
+on:
+  push:
+    branches:
+      - main   # Triggers whenever you push to main
+
+jobs:
+  update:
+    name: EAS Update (OTA)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Push OTA update to all users
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+        env:
+          EXPO_PUBLIC_API_URL: ${{ secrets.EXPO_PUBLIC_API_URL }}
+      
+      - run: eas update --auto --branch production
